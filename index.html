@@ -1,11 +1,25 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Hudl Playback Test</title>
+<title>Hudl Playback Test (scaled)</title>
+
+<!--
+  Renders the Hudl embed at a smaller "virtual" size, then scales it up to fill the screen.
+
+  URL parameters (all optional):
+    id  Hudl broadcast ID           default 4548635
+    w   virtual width in pixels     default 1280
+    h   virtual height in pixels    default w * 9/16
+
+  Examples:
+    ...?w=1280  -> 1280x720, scaled to fit
+    ...?w=960   -> 960x540, scaled to fit
+    ...?w=1920  -> 1920x1080, same as your original
+    ...?id=1234567&w=1280
+-->
 
 <style>
 html, body {
@@ -17,25 +31,47 @@ html, body {
   background: #000;
 }
 
-iframe {
+#stage {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
   border: 0;
   display: block;
+  transform-origin: 0 0;
 }
 </style>
 </head>
 
 <body>
 
-<iframe
-  src="https://vcloud.hudl.com/broadcast/embed/4548635?autoplay=1"
-  allow="autoplay; fullscreen"
-  scrolling="no">
-</iframe>
+<iframe id="stage" allow="autoplay; fullscreen" scrolling="no"></iframe>
+
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+
+  var id = params.get('id') || '4548635';
+  if (!/^\d+$/.test(id)) { id = '4548635'; }
+
+  var w = parseInt(params.get('w'), 10) || 1280;
+  var h = parseInt(params.get('h'), 10) || Math.round(w * 9 / 16);
+
+  var frame = document.getElementById('stage');
+  frame.src = 'https://vcloud.hudl.com/broadcast/embed/' + id + '?autoplay=1';
+  frame.style.width = w + 'px';
+  frame.style.height = h + 'px';
+
+  function fit() {
+    var s = Math.min(window.innerWidth / w, window.innerHeight / h);
+    frame.style.transform = 'scale(' + s + ')';
+    frame.style.left = ((window.innerWidth - w * s) / 2) + 'px';
+    frame.style.top = ((window.innerHeight - h * s) / 2) + 'px';
+  }
+
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
 
 </body>
 </html>
